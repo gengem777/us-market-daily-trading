@@ -23,14 +23,24 @@ def main() -> None:
         action="store_true",
         help="Skip yfinance refresh (tests / offline)",
     )
+    daily.add_argument(
+        "--skip-social",
+        action="store_true",
+        help="Skip X ingest step (tests / no API token)",
+    )
 
     args = parser.parse_args()
     if args.command == "run" and args.run_target == "daily":
-        result = run_daily(args.as_of, skip_fetch=args.skip_fetch)
+        result = run_daily(
+            args.as_of,
+            skip_fetch=args.skip_fetch,
+            skip_social=args.skip_social,
+        )
+        social = f", social={result.social_path}" if result.social_path else ""
         print(
             f"us-desk daily {result.as_of}: "
             f"universe={len(result.tickers)} tickers, "
-            f"signals={result.signal_count} → {result.bundle_path}"
+            f"signals={result.signal_count} → {result.bundle_path}{social}"
         )
 
 

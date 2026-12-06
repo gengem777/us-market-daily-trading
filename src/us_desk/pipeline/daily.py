@@ -10,6 +10,7 @@ from us_desk.data.loader import load_universe_config
 from us_desk.io.paper import touch_paper_after_signals
 from us_desk.io.signals import merge_signal_stubs, write_signal_bundle
 from us_desk.paths import repo_path
+from us_desk.social.x_ingest import run_x_ingest
 from us_desk.universe.top100 import resolve_top100
 
 
@@ -21,13 +22,24 @@ class DailyRunResult:
     bundle_path: str
     positions_path: str
     summary_path: str
+    social_path: str | None = None
 
 
-def run_daily(as_of: date, *, skip_fetch: bool = False) -> DailyRunResult:
+def run_daily(
+    as_of: date,
+    *,
+    skip_fetch: bool = False,
+    skip_social: bool = False,
+) -> DailyRunResult:
     mvp = load_yaml("mvp_v1.yaml")
     data_cfg = load_universe_config()
     bar_source = data_cfg["bar_source_primary"]
     universe_label = mvp.get("universe_mode", "top100")
+
+    social_path: str | None = None
+    if not skip_social:
+        social_out = run_x_ingest(as_of)
+        social_path = str(social_out.relative_to(repo_path()))
 
     tickers = resolve_top100(as_of)
     if not skip_fetch:
@@ -58,6 +70,8 @@ def run_daily(as_of: date, *, skip_fetch: bool = False) -> DailyRunResult:
         "bundle": str(bundle_path.relative_to(repo_path())),
         "positions": str(positions_path.relative_to(repo_path())),
         "skip_fetch": skip_fetch,
+        "skip_social": skip_social,
+        "social": social_path,
     }
     summary_path = repo_path("data", "runs", f"{as_of.isoformat()}_summary.json")
     summary_path.parent.mkdir(parents=True, exist_ok=True)
@@ -70,6 +84,7 @@ def run_daily(as_of: date, *, skip_fetch: bool = False) -> DailyRunResult:
         bundle_path=str(bundle_path),
         positions_path=str(positions_path),
         summary_path=str(summary_path),
+        social_path=social_path,
     )
 
 

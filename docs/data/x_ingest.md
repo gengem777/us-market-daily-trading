@@ -66,14 +66,16 @@ Default output: `data/social/x_2025-12-05.json`
 2. In `docs/templates/daily_brief.md` **§1b 舆情**, summarize 3–5 bullets + link JSON path.
 3. Map notable `$TICKER` mentions to **观察名单** when material.
 
-## Integration with engineering (#6)
+## Integration with `us-desk run daily`
 
-Suggested hook order for `us-desk run daily`:
+`run_daily` calls `run_x_ingest` first (unless `--skip-social`). Summary JSON includes `social` path.
 
-1. `x_ingest` → `data/social/x_<trade_date>.json`
-2. market cache / signals / paper (existing MVP chain)
+```bash
+us-desk run daily --as-of 2025-12-05          # X dry_run or live if X_BEARER_TOKEN set
+us-desk run daily --as-of 2025-12-05 --skip-social
+```
 
-Command alias TBD by @qd-engineer; this module exposes `run_x_ingest(as_of: date, *, config_path, out_dir) -> Path`.
+Standalone: `python -m us_desk.social.x_ingest --date 2025-12-05`
 
 ## Quota discipline (MVP)
 
