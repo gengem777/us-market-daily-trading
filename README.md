@@ -1,5 +1,12 @@
 # US Daily Market Desk
 
+**Git remote (default branch `main`):**
+
+```bash
+git clone https://github.com/gengem777/us-market-daily-trading.git
+cd us-market-daily-trading
+```
+
 Phase 1 monorepo for the Raft `#us-daily-market-desk` squad: fundamentals briefs, quant signals, strategy/dry-run design, and shared engineering.
 
 ## Team
