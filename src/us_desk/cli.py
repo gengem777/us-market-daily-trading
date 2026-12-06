@@ -48,6 +48,7 @@ def main() -> None:
             f"universe={len(result.tickers)} tickers, "
             f"signals={result.signal_count} → {result.bundle_path}{social}"
         )
+        print(result.eod_line)
 
 
 if __name__ == "__main__":

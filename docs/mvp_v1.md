@@ -76,13 +76,15 @@ Vincent publishes rows via stubs or a single writer; `run daily` **merges** stub
 {
   "as_of_date": "YYYY-MM-DD",
   "nav_usd": 100000,
-  "cash_usd": 100000,
-  "positions": [],
-  "meta": {"book_version": "us_daily_book_v0"}
+  "cash_usd": 10000,
+  "positions": [
+    {"ticker": "AAPL", "side": "long", "weight": 0.14, "sleeve": "equity", "signal_ids": ["mom_20d_breakout"]}
+  ],
+  "meta": {"book_version": "us_daily_book_mvp_v1"}
 }
 ```
 
-Chak (#9) replaces stub logic with book v0 rules; until then the pipeline only timestamps and logs incoming signals.
+Chak (#9): `us_desk.book.apply_book` writes dual-sleeve targets (equity + CTA). See `docs/strategy/us_daily_book_mvp_v1.md`. `data/runs/<date>_summary.json` includes `eod_line` for the channel one-liner.
 
 ## Success (≈2 weeks)
 
