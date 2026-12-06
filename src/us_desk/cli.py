@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from datetime import date, datetime
+from pathlib import Path
 
 from us_desk.envfile import load_dotenv
-from us_desk.notify.feishu import send_text
+from us_desk.notify.feishu import resolve_notify_text, send_text
 from us_desk.pipeline.daily import run_daily
 
 
@@ -50,7 +52,19 @@ def main() -> None:
     notify = sub.add_parser("notify", help="Outbound notifications")
     notify_sub = notify.add_subparsers(dest="notify_target", required=True)
     feishu = notify_sub.add_parser("feishu", help="Feishu custom bot text")
-    feishu.add_argument("--text", required=True, help="Message body")
+    feishu.add_argument(
+        "--kind",
+        choices=("text", "am"),
+        default="text",
+        help="text=任意正文；am=早报（≤20KB，可用 --as-of 读 docs/daily/<date>_feishu_am.txt）",
+    )
+    feishu.add_argument("--text", help="Message body")
+    feishu.add_argument("--file", type=Path, help="Read message body from file")
+    feishu.add_argument(
+        "--as-of",
+        type=_parse_date,
+        help="For --kind am: read docs/daily/<date>_feishu_am.txt",
+    )
 
     args = parser.parse_args()
     if args.command == "run" and args.run_target == "daily":
@@ -74,8 +88,18 @@ def main() -> None:
         )
         print(result.eod_line)
     elif args.command == "notify" and args.notify_target == "feishu":
-        send_text(args.text)
-        print("feishu: sent")
+        try:
+            message = resolve_notify_text(
+                kind=args.kind,
+                text=args.text,
+                file=args.file,
+                as_of=args.as_of,
+            )
+        except (ValueError, FileNotFoundError) as e:
+            print(f"feishu: {e}", file=sys.stderr)
+            raise SystemExit(2) from e
+        send_text(message)
+        print(f"feishu: sent ({args.kind})")
 
 
 if __name__ == "__main__":

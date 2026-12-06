@@ -10,7 +10,11 @@ import os
 import time
 import urllib.error
 import urllib.request
+from datetime import date
+from pathlib import Path
 from typing import Any
+
+FEISHU_AM_MAX_BYTES = 20 * 1024
 
 
 def _webhook_config() -> tuple[str, str | None, str | None]:
@@ -69,3 +73,47 @@ def send_text(
         raise RuntimeError(f"Feishu webhook HTTP {e.code}: {detail}") from e
     if payload.get("code") not in (0, None):
         raise RuntimeError(f"Feishu webhook error: {payload}")
+
+
+def feishu_am_path(as_of: date, *, repo_root: Path | None = None) -> Path:
+    root = repo_root or Path.cwd()
+    return root / "docs" / "daily" / f"{as_of.isoformat()}_feishu_am.txt"
+
+
+def resolve_notify_text(
+    *,
+    kind: str,
+    text: str | None = None,
+    file: Path | None = None,
+    as_of: date | None = None,
+    repo_root: Path | None = None,
+) -> str:
+    if sum(x is not None for x in (text, file, as_of)) != 1:
+        raise ValueError("provide exactly one of --text, --file, or --as-of")
+
+    if text is not None:
+        body = text
+    elif file is not None:
+        body = file.read_text(encoding="utf-8")
+    else:
+        assert as_of is not None
+        path = feishu_am_path(as_of, repo_root=repo_root)
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"morning digest file not found: {path} "
+                "(author plain text for Feishu; see docs/templates/feishu_am_digest.md)"
+            )
+        body = path.read_text(encoding="utf-8")
+
+    body = body.strip()
+    if not body:
+        raise ValueError("message body is empty")
+
+    if kind == "am":
+        encoded = body.encode("utf-8")
+        if len(encoded) > FEISHU_AM_MAX_BYTES:
+            raise ValueError(
+                f"morning digest exceeds {FEISHU_AM_MAX_BYTES} bytes "
+                f"({len(encoded)} bytes); shorten per template"
+            )
+    return body
