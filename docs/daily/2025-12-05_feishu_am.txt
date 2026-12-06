@@ -1,0 +1,21 @@
+早报 | 2025-12-05 ET
+
+【宏观】
+- SPX +0.19% → 6,870.40（四连涨，临近纪录）；NDX +0.31%；10Y ~4.14%
+- Core PCE 9月年化 2.8% < 预期；FOMC 下周降息定价 ~87%
+- Regime: 温和 risk-on，等 Fed
+
+【舆情 X】
+- （MVP 示例日无 live X；正式交易日接 data/social/x_<date>.json）
+
+【板块】
+- 通信：NFLX/WBD 并购 ~720亿美元，监管审慎
+- 可选消费：ULTA 指引上修
+
+【风险】
+- M — FOMC 鸽派不及预期 | M — 并购监管 | M — 债收益率上行
+
+【观察名单】
+NFLX neutral 并购波动 | WBD neutral 并购溢价 | ULTA bullish 零售 | SPY neutral beta锚
+
+全文: docs/daily/2025-12-05_brief_example.md
