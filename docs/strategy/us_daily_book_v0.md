@@ -2,7 +2,8 @@
 
 Owner: Chak-portfolio-manager  
 Scope: US equities, **daily** frequency, **paper / dry-run only** (no live orders).  
-Consumes: Mandy daily brief + Vincent signal catalog outputs.
+Consumes: Mandy daily brief + Vincent signal catalog outputs.  
+Locked defaults (owner card 2026-12-06): **universe = S&P 500**, **bar_source = yfinance** (primary).
 
 ## 1. Purpose
 
@@ -50,26 +51,32 @@ Each fired signal instance should carry (align with `docs/signals/signal_catalog
 - `strength`: optional score or rank
 - `horizon`: e.g. 1–5 sessions
 - `raw_inputs_ref`: pointer or hash for audit
+- Prefer `meta.universe` / `meta.bar_source` when present (for dry-run audit vs `config/data_v0.yaml`)
 
 Unknown / missing fields → treat as **non-actionable** (hold prior target).
 
+Primary catalogued signal for v0 dry-run: `mom_20d_breakout` (long/flat, post-close).
+
 ## 4. Book construction v0
 
-### 4.1 Universe
+### 4.1 Universe filter (locked)
 
-- US listed equities/ETFs only.
-- Start from: Mandy watchlist ∪ Vincent fired symbols ∪ current holdings.
-- Exclude: symbols Mandy flags as event-blocked that day; symbols missing price history for the signal’s lookback (engineering gate).
+- **Eligible set** = current S&P 500 membership for `as_of` (eng file pattern: `data/universe/sp500_asof_*.csv`, keyed from `config/data_v0.yaml`).
+- Candidate pool each day = (Mandy watchlist ∪ Vincent fired symbols ∪ current holdings) **∩ S&P 500**, then **∪ current holdings** so names that leave the index can still be exited/trimmed.
+- Price bars assumed from **yfinance** per desk default; missing history for the signal lookback → engineering gate → non-actionable.
+- Also exclude: symbols Mandy flags as event-blocked that day.
+- Extensions (Russell 1000, Stooq) are out of v0 book filter; ignore until catalog + config bump.
 
 ### 4.2 Decision rules (deterministic sketch)
 
 For each candidate symbol:
 
-1. **Gate — brief**: if `macro_bias=risk-off` and symbol is high-beta discretionary (sector tone risk-off), prefer flat / trim over new risk.
-2. **Gate — signal**: action allowed only if signal `side` + `horizon` are defined in the catalog.
-3. **Conflict**: brief risk-off vs signal long → **no new risk**; existing positions may stay at reduced size (see §5).
-4. **Target weight**: equal-weight among approved longs, capped by §5; residual cash.
-5. **Turnover**: max N new names / day (default **3**); prefer adjusting existing names first.
+1. **Gate — universe**: drop new risk outside S&P 500 (holdings-only exception above).
+2. **Gate — brief**: if `macro_bias=risk-off` and symbol is high-beta discretionary (sector tone risk-off), prefer flat / trim over new risk.
+3. **Gate — signal**: action allowed only if signal `side` + `horizon` are defined in the catalog.
+4. **Conflict**: brief risk-off vs signal long → **no new risk**; existing positions may stay at reduced size (see §5).
+5. **Target weight**: equal-weight among approved longs, capped by §5; residual cash.
+6. **Turnover**: max N new names / day (default **3**); prefer adjusting existing names first.
 
 Output artifact each day: `book_target_YYYY-MM-DD.json` (schema TBD with eng) plus a one-line channel note.
 
@@ -125,4 +132,4 @@ Chak owns deeper timing study (e.g. 缠论 / structure timing). Until a catalogu
 
 1. Confirm long-only + caps in §5 for paper book.
 2. Preferred starting NAV notionals for dry-run PnL (e.g. $100k).
-3. Whether ETF-only sleeve is allowed as sector proxy when single-name data lags.
+3. Whether ETF-only sleeve (e.g. sector SPDR) is allowed as proxy when a single name is blocked but sector view is kept — **outside SP500 filter by default = no**.
