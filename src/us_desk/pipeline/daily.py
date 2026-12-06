@@ -33,6 +33,7 @@ def run_daily(
     skip_fetch: bool = False,
     skip_social: bool = False,
     skip_signals: bool = False,
+    notify_feishu: bool | None = None,
 ) -> DailyRunResult:
     mvp = load_yaml("mvp_v1.yaml")
     data_cfg = load_universe_config()
@@ -98,6 +99,19 @@ def run_daily(
     summary_path = repo_path("data", "runs", f"{as_of.isoformat()}_summary.json")
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
+    import os
+
+    from us_desk.envfile import load_dotenv
+
+    load_dotenv()
+    should_notify = notify_feishu
+    if should_notify is None:
+        should_notify = bool(os.environ.get("FEISHU_WEBHOOK_URL"))
+    if should_notify:
+        from us_desk.notify.feishu import send_text
+
+        send_text(eod_line)
 
     return DailyRunResult(
         as_of=as_of,

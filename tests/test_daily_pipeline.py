@@ -17,7 +17,13 @@ def test_run_daily_offline_creates_bundle_and_paper(tmp_path, monkeypatch):
         json.dumps([{"signal_id": "test_sig", "ticker": "SPY", "side": "flat", "score": 0}]),
         encoding="utf-8",
     )
-    result = run_daily(as_of, skip_fetch=True, skip_social=True, skip_signals=True)
+    result = run_daily(
+        as_of,
+        skip_fetch=True,
+        skip_social=True,
+        skip_signals=True,
+        notify_feishu=False,
+    )
     assert result.signal_count == 1
     bundle = json.loads(Path(result.bundle_path).read_text(encoding="utf-8"))
     assert bundle["as_of_date"] == "2025-12-05"

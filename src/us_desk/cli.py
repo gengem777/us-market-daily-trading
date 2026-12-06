@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime
 
+from us_desk.envfile import load_dotenv
+from us_desk.notify.feishu import send_text
 from us_desk.pipeline.daily import run_daily
 
 
@@ -11,6 +13,7 @@ def _parse_date(value: str) -> date:
 
 
 def main() -> None:
+    load_dotenv()
     parser = argparse.ArgumentParser(prog="us-desk")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -33,14 +36,35 @@ def main() -> None:
         action="store_true",
         help="Skip quant signal stub generation (tests)",
     )
+    daily.add_argument(
+        "--feishu",
+        action="store_true",
+        help="Send EOD line to Feishu webhook after run",
+    )
+    daily.add_argument(
+        "--skip-feishu",
+        action="store_true",
+        help="Do not send Feishu notification",
+    )
+
+    notify = sub.add_parser("notify", help="Outbound notifications")
+    notify_sub = notify.add_subparsers(dest="notify_target", required=True)
+    feishu = notify_sub.add_parser("feishu", help="Feishu custom bot text")
+    feishu.add_argument("--text", required=True, help="Message body")
 
     args = parser.parse_args()
     if args.command == "run" and args.run_target == "daily":
+        notify_flag: bool | None = None
+        if args.feishu:
+            notify_flag = True
+        elif args.skip_feishu:
+            notify_flag = False
         result = run_daily(
             args.as_of,
             skip_fetch=args.skip_fetch,
             skip_social=args.skip_social,
             skip_signals=args.skip_signals,
+            notify_feishu=notify_flag,
         )
         social = f", social={result.social_path}" if result.social_path else ""
         print(
@@ -49,6 +73,9 @@ def main() -> None:
             f"signals={result.signal_count} → {result.bundle_path}{social}"
         )
         print(result.eod_line)
+    elif args.command == "notify" and args.notify_target == "feishu":
+        send_text(args.text)
+        print("feishu: sent")
 
 
 if __name__ == "__main__":
