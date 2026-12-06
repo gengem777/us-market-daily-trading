@@ -39,6 +39,25 @@ Copy this file per session: `docs/daily/YYYY-MM-DD_brief.md` (or paste sections 
 
 ---
 
+## 1b. 舆情 (X / social)
+
+_Input: `data/social/x_<YYYY-MM-DD>.json` from `python -m us_desk.social.x_ingest` (see `docs/data/x_ingest.md`)._
+
+**Overnight narrative (3–5 bullets)**
+
+- _Macro / policy voices_
+- _Sector or single-name chatter (cite handle, paraphrase; link tweet URL if material)_
+
+**Cashtags → watchlist**
+
+| $Ticker | Context from X | Already on watchlist? |
+|---------|----------------|------------------------|
+| | | yes / add / ignore |
+
+**Desk read**: risk-on / risk-off / noise — _one line; not a quant signal in MVP_
+
+---
+
 ## 2. 分板块要闻 (Sector highlights)
 
 Organize by **GICS L1** (see `docs/sector_taxonomy_v0.md`). Skip empty sectors.

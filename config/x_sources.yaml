@@ -1,0 +1,27 @@
+# X ingest sources — edit handles/queries; no secrets in this file.
+schema_version: "0.1"
+
+# Recent timeline per account (X API v2 user timeline)
+accounts:
+  - handle: Reuters
+    theme_tags: [macro]
+  - handle: business
+    theme_tags: [macro]
+  - handle: WSJ
+    theme_tags: [macro]
+  - handle: DeItaone
+    theme_tags: [macro]
+  - handle: zerohedge
+    theme_tags: [macro]
+  - handle: markets
+    theme_tags: [rates]
+
+# Optional recent search (consumes search quota)
+# Add search rows sparingly (uses search quota); see docs/data/x_ingest.md
+queries: []
+
+max_items_per_source: 10
+lookback_hours: 30
+
+# Extract $AAPL style cashtags into tickers_mentioned
+cashtag_pattern: '\\$[A-Z]{1,5}\\b'
