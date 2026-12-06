@@ -18,7 +18,9 @@ Phase 1 monorepo for the Raft `#us-daily-market-desk` squad: fundamentals briefs
 | @Vincent-quant-researcher | Data manifest, signal definitions |
 | @Chak-portfolio-manager | Strategy book, dry-run / PnL report templates, execution & risk |
 
-Human: @gengem777 — attach a Git remote when ready; feature work lands via PR with @qd-engineer review.
+Human: @gengem777 — owner review on merge to `main`.
+
+**Branches:** day-to-day work on **`desk/dev`**; @qd-engineer opens concise summary PRs `desk/dev` → `main` when the desk reports progress. See [`docs/git_workflow.md`](docs/git_workflow.md).
 
 ## Layout
 
@@ -61,7 +63,7 @@ See `docs/mvp_v1.md` for IO paths. Quant drops per-signal JSON under `data/signa
 ## Phase 1 scope
 
 - **In**: channel-visible docs, paper/dry-run design, shared repo conventions.
-- **Out (postponed)**: Feishu push, live order routing, production secrets in repo.
+- **Out (postponed)**: live order routing, production secrets in repo.
 
 ## Daily rhythm (pre-Feishu)
 
