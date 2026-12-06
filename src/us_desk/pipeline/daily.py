@@ -7,7 +7,7 @@ from typing import Any
 
 from us_desk.config import load_yaml
 from us_desk.data.loader import load_universe_config
-from us_desk.io.paper import touch_paper_after_signals
+from us_desk.io.paper import update_paper_from_signals
 from us_desk.io.signals import merge_signal_stubs, write_signal_bundle
 from us_desk.paths import repo_path
 from us_desk.social.x_ingest import run_x_ingest
@@ -22,6 +22,7 @@ class DailyRunResult:
     bundle_path: str
     positions_path: str
     summary_path: str
+    eod_line: str
     social_path: str | None = None
 
 
@@ -35,6 +36,8 @@ def run_daily(
     data_cfg = load_universe_config()
     bar_source = data_cfg["bar_source_primary"]
     universe_label = mvp.get("universe_mode", "top100")
+    equity_budget = float(mvp.get("equity_sleeve_budget", 0.70))
+    cta_budget = float(mvp.get("cta_sleeve_budget", 0.20))
 
     social_path: str | None = None
     if not skip_social:
@@ -42,6 +45,7 @@ def run_daily(
         social_path = str(social_out.relative_to(repo_path()))
 
     tickers = resolve_top100(as_of)
+    top100 = {t.upper() for t in tickers}
     if not skip_fetch:
         _refresh_bar_cache(tickers, as_of, lookback=int(mvp.get("bar_lookback_days", 60)))
 
@@ -57,10 +61,20 @@ def run_daily(
         bar_source=bar_source,
     )
 
+    brief = _load_brief(as_of)
     paper_dir = repo_path(mvp["paper_dir"])
     positions_path = paper_dir / "positions.json"
     trades_path = paper_dir / f"trades_{as_of.isoformat()}.jsonl"
-    touch_paper_after_signals(positions_path, trades_path, as_of, len(signals))
+    _book, eod_line = update_paper_from_signals(
+        positions_path,
+        trades_path,
+        as_of,
+        signals,
+        brief=brief,
+        top100=top100,
+        equity_budget=equity_budget,
+        cta_budget=cta_budget,
+    )
 
     summary = {
         "as_of_date": as_of.isoformat(),
@@ -69,6 +83,7 @@ def run_daily(
         "signal_count": len(signals),
         "bundle": str(bundle_path.relative_to(repo_path())),
         "positions": str(positions_path.relative_to(repo_path())),
+        "eod_line": eod_line,
         "skip_fetch": skip_fetch,
         "skip_social": skip_social,
         "social": social_path,
@@ -84,8 +99,20 @@ def run_daily(
         bundle_path=str(bundle_path),
         positions_path=str(positions_path),
         summary_path=str(summary_path),
+        eod_line=eod_line,
         social_path=social_path,
     )
+
+
+def _load_brief(as_of: date) -> dict[str, Any] | None:
+    candidates = [
+        repo_path("data", "briefs", f"{as_of.isoformat()}.json"),
+        repo_path("docs", "daily", f"{as_of.isoformat()}_brief.json"),
+    ]
+    for path in candidates:
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+    return None
 
 
 def _refresh_bar_cache(tickers: list[str], as_of: date, *, lookback: int) -> None:

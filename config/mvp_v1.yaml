@@ -5,6 +5,8 @@ bar_lookback_days: 60
 cache_dir: data/cache
 signals_dir: data/signals
 paper_dir: data/paper
+equity_sleeve_budget: 0.70
+cta_sleeve_budget: 0.20
 # Seed list when no sp500 membership file exists yet (MVP bootstrap)
 bootstrap_tickers:
   - AAPL
