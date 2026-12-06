@@ -28,6 +28,11 @@ def main() -> None:
         action="store_true",
         help="Skip X ingest step (tests / no API token)",
     )
+    daily.add_argument(
+        "--skip-signals",
+        action="store_true",
+        help="Skip quant signal stub generation (tests)",
+    )
 
     args = parser.parse_args()
     if args.command == "run" and args.run_target == "daily":
@@ -35,6 +40,7 @@ def main() -> None:
             args.as_of,
             skip_fetch=args.skip_fetch,
             skip_social=args.skip_social,
+            skip_signals=args.skip_signals,
         )
         social = f", social={result.social_path}" if result.social_path else ""
         print(

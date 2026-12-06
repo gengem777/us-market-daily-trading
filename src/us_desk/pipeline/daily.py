@@ -11,6 +11,7 @@ from us_desk.io.paper import touch_paper_after_signals
 from us_desk.io.signals import merge_signal_stubs, write_signal_bundle
 from us_desk.paths import repo_path
 from us_desk.social.x_ingest import run_x_ingest
+from us_desk.signals.generate import generate_and_write_stubs
 from us_desk.universe.top100 import resolve_top100
 
 
@@ -30,6 +31,7 @@ def run_daily(
     *,
     skip_fetch: bool = False,
     skip_social: bool = False,
+    skip_signals: bool = False,
 ) -> DailyRunResult:
     mvp = load_yaml("mvp_v1.yaml")
     data_cfg = load_universe_config()
@@ -44,6 +46,10 @@ def run_daily(
     tickers = resolve_top100(as_of)
     if not skip_fetch:
         _refresh_bar_cache(tickers, as_of, lookback=int(mvp.get("bar_lookback_days", 60)))
+
+    if not skip_signals:
+        cache_dir = repo_path("data", "cache", "bars", "daily")
+        generate_and_write_stubs(repo_path(), as_of, tickers, cache_dir=cache_dir)
 
     stubs_dir = repo_path(mvp["signals_dir"], "stubs")
     signals = merge_signal_stubs(stubs_dir, as_of)
@@ -71,6 +77,7 @@ def run_daily(
         "positions": str(positions_path.relative_to(repo_path())),
         "skip_fetch": skip_fetch,
         "skip_social": skip_social,
+        "skip_signals": skip_signals,
         "social": social_path,
     }
     summary_path = repo_path("data", "runs", f"{as_of.isoformat()}_summary.json")
