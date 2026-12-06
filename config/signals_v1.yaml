@@ -1,0 +1,25 @@
+# Quant signal defaults for MVP v1 (#7)
+equity_signals:
+  - mom_20d_breakout
+  - mean_rev_5d
+cta_signal: cta_etf_trend_50
+cta_etfs:
+  - SPY
+  - QQQ
+  - IWM
+  - TLT
+  - GLD
+  - DBC
+mom_20d_breakout:
+  lookback_n: 20
+  top_pct: 0.20
+  horizon_days: 5
+mean_rev_5d:
+  rev_n: 5
+  sma_n: 20
+  bottom_pct: 0.20
+  horizon_days: 3
+cta_etf_trend_50:
+  sma_n: 50
+  horizon_days: 10
+stubs_dir: data/signals/stubs
