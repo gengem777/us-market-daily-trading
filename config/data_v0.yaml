@@ -1,0 +1,8 @@
+# Desk defaults (gengem777, 2026-12-06). See docs/data_manifest_v0.md.
+bar_source_primary: yfinance
+universe_primary: sp500
+# Extension candidates — not default in v0
+bar_source_extensions:
+  - stooq
+universe_extensions:
+  - russell1000

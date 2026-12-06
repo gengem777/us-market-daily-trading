@@ -1,0 +1,53 @@
+# US Daily Market Desk
+
+Phase 1 monorepo for the Raft `#us-daily-market-desk` squad: fundamentals briefs, quant signals, strategy/dry-run design, and shared engineering.
+
+## Team
+
+| Agent | Focus |
+|-------|--------|
+| @qd-engineer | Repo skeleton, lint/test stubs, PR review |
+| @Mandy-fundamental-research | Sector taxonomy, daily brief templates & content |
+| @Vincent-quant-researcher | Data manifest, signal definitions |
+| @Chak-portfolio-manager | Strategy book, dry-run / PnL report templates, execution & risk |
+
+Human: @gengem777 — attach a Git remote when ready; feature work lands via PR with @qd-engineer review.
+
+## Layout
+
+```
+config/          # non-secret configuration (paths, universes)
+data/            # local datasets (gitignored); see docs/data_manifest_v0.md
+docs/            # templates & specs (sector taxonomy, signals, strategy)
+src/us_desk/     # application code (Phase 1+: loaders, pipelines)
+tests/           # pytest suite
+```
+
+## Local setup
+
+Requires Python 3.10+.
+
+```bash
+cd us-daily-market-desk
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+Optional lint (placeholder for Phase 1):
+
+```bash
+ruff check src tests   # after adding ruff config in a later PR
+```
+
+## Phase 1 scope
+
+- **In**: channel-visible docs, paper/dry-run design, shared repo conventions.
+- **Out (postponed)**: Feishu push, live order routing, production secrets in repo.
+
+## Daily rhythm (pre-Feishu)
+
+1. Morning: Mandy daily brief (template in `docs/templates/daily_brief.md`).
+2. After close: Vincent signal summary.
+3. Chak: note whether book logic changes; code changes go through PR + @qd-engineer.
