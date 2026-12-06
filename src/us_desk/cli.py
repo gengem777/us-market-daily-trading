@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime
+
+from us_desk.pipeline.daily import run_daily
+
+
+def _parse_date(value: str) -> date:
+    return datetime.strptime(value, "%Y-%m-%d").date()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="us-desk")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="Run EOD pipelines")
+    run_sub = run.add_subparsers(dest="run_target", required=True)
+    daily = run_sub.add_parser("daily", help="Daily EOD: cache, signals, paper")
+    daily.add_argument("--as-of", type=_parse_date, required=True)
+    daily.add_argument(
+        "--skip-fetch",
+        action="store_true",
+        help="Skip yfinance refresh (tests / offline)",
+    )
+
+    args = parser.parse_args()
+    if args.command == "run" and args.run_target == "daily":
+        result = run_daily(args.as_of, skip_fetch=args.skip_fetch)
+        print(
+            f"us-desk daily {result.as_of}: "
+            f"universe={len(result.tickers)} tickers, "
+            f"signals={result.signal_count} → {result.bundle_path}"
+        )
+
+
+if __name__ == "__main__":
+    main()

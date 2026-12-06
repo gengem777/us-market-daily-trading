@@ -48,6 +48,16 @@ Optional lint (placeholder for Phase 1):
 ruff check src tests   # after adding ruff config in a later PR
 ```
 
+## MVP v1 daily run
+
+```bash
+pip install -e ".[dev,data]"
+us-desk run daily --as-of 2025-12-05 --skip-fetch   # offline / CI
+us-desk run daily --as-of 2025-12-05              # refresh yfinance cache for top100
+```
+
+See `docs/mvp_v1.md` for IO paths. Quant drops per-signal JSON under `data/signals/stubs/<signal_id>/<date>.json`.
+
 ## Phase 1 scope
 
 - **In**: channel-visible docs, paper/dry-run design, shared repo conventions.

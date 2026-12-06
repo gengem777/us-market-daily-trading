@@ -1,0 +1,19 @@
+universe_mode: top100
+adv_lookback_days: 20
+top_n: 100
+bar_lookback_days: 60
+cache_dir: data/cache
+signals_dir: data/signals
+paper_dir: data/paper
+# Seed list when no sp500 membership file exists yet (MVP bootstrap)
+bootstrap_tickers:
+  - AAPL
+  - MSFT
+  - NVDA
+  - AMZN
+  - META
+  - GOOGL
+  - BRK-B
+  - JPM
+  - V
+  - SPY

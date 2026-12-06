@@ -5,8 +5,14 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-data/*
+data/cache/
+data/runs/
+data/paper/
+data/signals/*.json
+data/signals/stubs/
+data/social/
 !data/.gitkeep
+!data/universe/
 .env
 *.pem
 .DS_Store
