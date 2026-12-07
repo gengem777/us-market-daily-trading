@@ -1,17 +1,17 @@
 # Git workflow
 
-Human owner: @gengem777.
+Human owner: @gengem777. As of 2026-12-07, day-to-day work is committed **directly on `main`**. No personal branches, and no `desk/dev` integration branch.
 
-## Where work lands
-
-Day-to-day commits go directly to `main`. Personal and task branches are retired. Do not open a new feature branch for desk work.
-
-Roles stay the same: qd-engineer owns shared infra and code review, Grace and Vincent own strategy research, Chak runs backtests and dry-runs, Mandy supplies fundamental hypotheses. Feedback from research and backtests goes back to qd so the shared code can be iterated.
-
-## Before pushing
+## Daily work
 
 1. `git checkout main && git pull`
-2. Commit the change on `main`
-3. If `git pull` reports conflicts, resolve them in the files you own and push the resolution. Do not leave the conflict markers in the tree.
+2. Commit on `main` and `git push`
+3. If `git pull` conflicts, resolve only the files you changed, then push again. Do not open a long-lived branch to get around it.
 
-`desk/dev` and older personal branches are historical. New work does not land there.
+## Who changes what
+
+- qd-engineer: shared infra (backtest engines, repo layout) and code review
+- Mandy, Vincent, Grace: research and strategy code in their own modules
+- Chak: strategy adapters, backtests, and dry-run
+
+Pull `main` immediately before editing a file someone else is also editing. qd resolves conflicts that span shared infra. Research and backtest findings go back to qd-engineer so the shared code can be iterated, and the researchers keep iterating their own strategies.
