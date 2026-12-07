@@ -1,6 +1,6 @@
 # Futures data-source audit v0
 
-Status: vendor decision required before market EDA.
+Status: vendor fixed as Databento GLBX.MDP3. Universe and dates are frozen in `futures_universe_v0.md`. No pull until the live cost quote is at or below $100.
 
 ## Required point-in-time fields
 
@@ -67,8 +67,7 @@ Reference: https://developer.barchart.com/market-replay-docs/api-query-types/end
 
 1. Use Databento CME Group daily definitions/statistics/OHLCV from 2010 onward for the
    first research universe.
-2. Freeze a narrow liquid universe spanning equity index, rates, energy, metals,
-   agriculture, and FX.
+2. The phase-1 universe and the $100 quote gate are frozen in `futures_universe_v0.md`.
 3. Store raw immutable responses plus hashes; derive contract calendars and active-contract
    maps without overwriting raw data.
 4. Run all factor exploration only through 2018-12-31.
