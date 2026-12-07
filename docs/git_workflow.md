@@ -1,40 +1,17 @@
-# Git workflow (desk integration branch)
+# Git workflow
 
-Human owner: @gengem777 — review merges to `main`.
-
-## Branches
-
-| Branch | Purpose |
-|--------|---------|
-| `main` | Production line; merge only via PR after owner review |
-| `desk/dev` | Shared integration branch off `main`; day-to-day commits land here |
-
-Personal or task branches may branch off `desk/dev` (or `main` for hotfixes) and merge back into `desk/dev` when ready.
+Human owner: @gengem777. As of 2026-12-07, day-to-day work is committed **directly on `main`**. No personal branches, and no `desk/dev` integration branch.
 
 ## Daily work
 
-1. `git checkout desk/dev && git pull`
-2. Commit freely on `desk/dev` or merge feature branches into `desk/dev`
-3. Keep `main` stable until a summary PR
+1. `git checkout main && git pull`
+2. Commit on `main` and `git push`
+3. If `git pull` conflicts, resolve only the files you changed, then push again. Do not open a long-lived branch to get around it.
 
-## Summary PR (owner review)
+## Who changes what
 
-When the desk wraps a work block (phase, milestone, or agreed cadence), **@qd-engineer** opens:
+- qd-engineer: shared infra (backtest engines, repo layout) and code review
+- Mandy, Vincent, Grace: research and strategy code in their own modules
+- Chak: strategy adapters, backtests, and dry-run
 
-`desk/dev` → `main`
-
-**PR title:** one line (what shipped).
-
-**PR body:** 3–6 bullets max — outcome, test command, anything the owner should try. No essays.
-
-Example title: `Phase 2: Feishu EOD + morning digest`
-
-Example body:
-
-```
-- EOD auto-push on run daily; morning via notify --kind am
-- Tests: pytest
-- Try: us-desk run daily --as-of YYYY-MM-DD
-```
-
-Owner merges on GitHub after review.
+Pull `main` immediately before editing a file someone else is also editing. qd resolves conflicts that span shared infra.

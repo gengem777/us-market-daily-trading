@@ -56,6 +56,17 @@ class MyCTA(CTAStrategy):
 - 需先定义 `Instrument(symbol, point_value, tick_size)`；盈亏 = Δ价格 × point_value × 手数，逐日盯市。
 - 成本模型：`CTACostModel(slippage_ticks, commission_per_contract)`。
 - 连续合约序列由研究者提供；注意拼接/复权只能用当时已知的换月信息。
+- **换月成本**：引擎接受 `roll_calendar={symbol: {换月日期集合}}`；换月日对仍持有的每手合约收一笔往返成本（平旧+开新，各含滑点和佣金），记录在 `result.roll_charges`。价格跳空由后复权连续序列本身消化。换月日历由策略研究者提供（规则只许用当时已知的量/持仓量信息）。
+
+### 逐合约引擎（Carry 等需要真实换月价差的策略）
+
+`futures_cta.real_engine` 提供 `RealContractCTAEngine`：持仓、成交和 P&L 永远在真实合约上。
+
+- `PerContractData(instruments, contracts_by_root, bars_by_contract)` — 点时逐合约 bar（如 ESH6/ESM6），同样物理上拿不到未来数据。
+- `ActiveContractSchedule({root: [(生效日, 合约)]})` — 主力切换表，由研究者的换月规则生成（只许用当时已知的量/持仓量）。
+- 换月日：按旧合约自己的开盘价平旧、新合约自己的开盘价开新，两腿各计滑点和佣金 → roll spread 用真实价格捕捉。
+- 策略实现 `RealCTAStrategy.target_positions(ctx) -> {root: 有符号手数}`；连续序列只作为信号输入。
+- 选择：TSMOM 这类只看连续序列方向的策略可用简化版 `CTABacktestEngine`+`roll_calendar`；Carry 等依赖期限结构的必须用 `RealContractCTAEngine`。
 
 ## 绩效指标
 

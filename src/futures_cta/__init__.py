@@ -11,8 +11,6 @@ Completely independent from equity_lf. Core contract:
 
 from .data import FuturesBar, Instrument, ContinuousFuturesData
 from .strategy import CTAStrategy, CTAContext
-from .engine import CTABacktestEngine, CTABacktestResult
-from .metrics import summarize_nav_curve
 from .engine import CTABacktestEngine, CTABacktestResult, CTACostModel, CTATrade
 from .factors import (
     annualized_log_carry,

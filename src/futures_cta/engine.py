@@ -5,7 +5,11 @@ makes look-ahead impossible by construction):
 
 1. TRADE — position changes decided on day t-1 execute at today's open;
            trading costs (slippage in ticks + commission per contract)
-           are charged to NAV.
+           are charged to NAV. If today is a roll date for an instrument
+           (per the roll calendar), a round-trip cost (close old contract,
+           open new one) is charged per contract still held after trading;
+           the price gap itself is assumed handled by the back-adjusted
+           continuous series.
 2. RELEASE — data handler releases today's bars.
 3. MARK  — mark-to-market at today's close:
            NAV += contracts x (close - prev mark price) x point_value.
@@ -36,11 +40,20 @@ class CTACostModel:
     commission_per_contract: float = 2.0
 
 
+@dataclass(frozen=True)
+class RollCharge:
+    day: date
+    symbol: str
+    contracts: float
+    cost: float
+
+
 @dataclass
 class CTABacktestResult:
     nav_curve: list[tuple[date, float]] = field(default_factory=list)
     trades: list[CTATrade] = field(default_factory=list)
     target_log: list[tuple[date, dict[str, float]]] = field(default_factory=list)
+    roll_charges: list[RollCharge] = field(default_factory=list)
 
     @property
     def final_nav(self) -> float:
@@ -54,6 +67,7 @@ class CTABacktestEngine:
         strategy,
         initial_nav: float = 1_000_000.0,
         cost_model: CTACostModel | None = None,
+        roll_calendar: dict[str, set[date]] | None = None,
     ):
         from .strategy import CTAStrategy  # local import avoids cycle in type check
 
@@ -65,6 +79,11 @@ class CTABacktestEngine:
         self.cost_model = cost_model or CTACostModel()
         self.positions: dict[str, float] = {}   # symbol -> signed contracts
         self.mark_prices: dict[str, float] = {}  # symbol -> last mark price
+        self.roll_calendar: dict[str, set[date]] = {
+            s: set(days) for s, days in (roll_calendar or {}).items()
+        }
+        for symbol in self.roll_calendar:
+            data.instrument(symbol)  # raises KeyError for unknown symbol
 
     def run(self) -> CTABacktestResult:
         from .strategy import CTAContext
@@ -82,6 +101,9 @@ class CTABacktestEngine:
                     raise ValueError("targets decided today cannot trade today: look-ahead")
                 self._trade_to_targets(pending_targets, day, result)
                 pending_targets = None
+
+            # 1b. ROLL — charge round-trip costs on contracts held across a roll.
+            self._apply_roll_charges(day, result)
 
             # 2./3. MARK at today's close.
             for symbol in list(self.positions):
@@ -109,6 +131,23 @@ class CTABacktestEngine:
             pending_decision_day = day
 
         return result
+
+    def _apply_roll_charges(self, day: date, result: CTABacktestResult) -> None:
+        for symbol, contracts in list(self.positions.items()):
+            if day not in self.roll_calendar.get(symbol, ()):
+                continue
+            inst = self.data.instrument(symbol)
+            per_contract = 2.0 * (
+                self.cost_model.slippage_ticks * inst.tick_size * inst.point_value
+                + self.cost_model.commission_per_contract
+            )
+            cost = abs(contracts) * per_contract
+            if cost <= 0:
+                continue
+            self.nav -= cost
+            result.roll_charges.append(
+                RollCharge(day=day, symbol=symbol, contracts=contracts, cost=cost)
+            )
 
     def _trade_to_targets(
         self, targets: dict[str, float], day: date, result: CTABacktestResult
