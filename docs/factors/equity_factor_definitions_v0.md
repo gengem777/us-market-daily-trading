@@ -40,10 +40,10 @@ Fields required, and no others: diluted EPS, revenue, cost of goods sold, sellin
 
 ## Variant count
 
-Nothing in this file has been scored. Rank IC has not been run.
+The training pass is in `equity_e001_e015_train_ic_v0.md`. Formulas in this file were not changed for that pass. Validation and test have not been scored.
 
 - Pre-registered definitions: 100. One window each.
-- Scored trials on this harness: 0.
+- Scored trials on this harness: 1. E001 through E015, train 2018-01-01 through 2023-12-31, current S&P 500 yfinance snapshot as of 2026-12-08. Not a full-market result.
 - Extra lookback trials: 0. A new window would be logged here and would not receive a new id.
 - Abandoned before any score: 1. `E019` was first written as the sum of in-sample residuals. An intercept forces that sum to zero, so the definition was changed to the intercept. No price was scored on the discarded formula.
 - Written earlier and not promoted: 3. A 6-month momentum, a volatility-scaled 12-1 momentum, and a frog-in-the-pan momentum. They were not run on this sample split and are not library members.
@@ -52,7 +52,7 @@ Nothing in this file has been scored. Rank IC has not been run.
 
 | Code | When a value may be used | Test status now |
 | --- | --- | --- |
-| P | Close of t, using bars dated on or before t | Registered. A run on the current cache is a method check, not a full-market result |
+| P | Close of t, using bars dated on or before t | Registered. Training Rank IC for E001–E015 is in `equity_e001_e015_train_ic_v0.md`. That run is the 2026-12-08 S&P 500 snapshot, not a full-market result |
 | M | Close of t, after each past session has a membership list that includes later delistings | Not registered. Not testable |
 | I | Close of t, plus the point-in-time industry code | Not registered. Not testable |
 | S | Close of t, plus split-adjusted shares known at t | Not registered. Not testable |
