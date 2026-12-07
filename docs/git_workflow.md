@@ -1,40 +1,17 @@
-# Git workflow (desk integration branch)
+# Git workflow
 
-Human owner: @gengem777 — review merges to `main`.
+Human owner: @gengem777.
 
-## Branches
+## Where work lands
 
-| Branch | Purpose |
-|--------|---------|
-| `main` | Production line; merge only via PR after owner review |
-| `desk/dev` | Shared integration branch off `main`; day-to-day commits land here |
+Day-to-day commits go directly to `main`. Personal and task branches are retired. Do not open a new feature branch for desk work.
 
-Personal or task branches may branch off `desk/dev` (or `main` for hotfixes) and merge back into `desk/dev` when ready.
+Roles stay the same: qd-engineer owns shared infra and code review, Grace and Vincent own strategy research, Chak runs backtests and dry-runs, Mandy supplies fundamental hypotheses. Feedback from research and backtests goes back to qd so the shared code can be iterated.
 
-## Daily work
+## Before pushing
 
-1. `git checkout desk/dev && git pull`
-2. Commit freely on `desk/dev` or merge feature branches into `desk/dev`
-3. Keep `main` stable until a summary PR
+1. `git checkout main && git pull`
+2. Commit the change on `main`
+3. If `git pull` reports conflicts, resolve them in the files you own and push the resolution. Do not leave the conflict markers in the tree.
 
-## Summary PR (owner review)
-
-When the desk wraps a work block (phase, milestone, or agreed cadence), **@qd-engineer** opens:
-
-`desk/dev` → `main`
-
-**PR title:** one line (what shipped).
-
-**PR body:** 3–6 bullets max — outcome, test command, anything the owner should try. No essays.
-
-Example title: `Phase 2: Feishu EOD + morning digest`
-
-Example body:
-
-```
-- EOD auto-push on run daily; morning via notify --kind am
-- Tests: pytest
-- Try: us-desk run daily --as-of YYYY-MM-DD
-```
-
-Owner merges on GitHub after review.
+`desk/dev` and older personal branches are historical. New work does not land there.

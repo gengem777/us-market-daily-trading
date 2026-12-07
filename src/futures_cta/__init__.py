@@ -9,11 +9,14 @@ Completely independent from equity_lf. Core contract:
 - PnL is mark-to-market daily: (price change) x (point value) x (contracts).
 """
 
-from .data import FuturesBar, Instrument, ContinuousFuturesData
-from .strategy import CTAStrategy, CTAContext
-from .engine import CTABacktestEngine, CTABacktestResult
-from .metrics import summarize_nav_curve
-from .engine import CTABacktestEngine, CTABacktestResult, CTACostModel, CTATrade
+from .data import ContinuousFuturesData, FuturesBar, Instrument
+from .engine import (
+    CTABacktestEngine,
+    CTABacktestResult,
+    CTACostModel,
+    CTATrade,
+    RollCharge,
+)
 from .factors import (
     annualized_log_carry,
     cross_sectional_tail_signals,
@@ -22,6 +25,7 @@ from .factors import (
 )
 from .metrics import summarize_nav_curve
 from .strategies import MultiHorizonTSMOMStrategy, TSMOMConfig, TSMOMSignalRecord
+from .strategy import CTAContext, CTAStrategy
 
 __all__ = [
     "FuturesBar",
@@ -33,6 +37,7 @@ __all__ = [
     "CTABacktestResult",
     "CTACostModel",
     "CTATrade",
+    "RollCharge",
     "multi_horizon_trend",
     "ewma_annualized_volatility",
     "annualized_log_carry",
