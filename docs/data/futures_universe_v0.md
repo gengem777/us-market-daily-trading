@@ -3,7 +3,7 @@
 Status: frozen before any market-data pull or return calculation.  
 Dataset: Databento `GLBX.MDP3` only.  
 Owner: Grace.  
-For the factor library, the owner’s split on 2026-12-07 replaces the earlier “Grace stops at 2018” rule. Warmup and train, 2010-06-06 through 2023-12-31, are the only slices Grace may read while factors are still being chosen. Validation is 2024-01-01 through 2025-12-31. Test is 2026-01-01 through the last completed CME session (2026-12-07 as of this note). Those two stay unread until the train library is frozen. Factor selection uses 2018-01-01 through 2023-12-31 only; earlier dates are warmup.
+For the factor library, the owner’s split on 2026-12-07 replaces the earlier “Grace stops at 2018” rule. Warmup and train, 2010-06-06 through 2023-12-31, are the only slices Grace may read while factors are still being chosen. Validation is 2024-01-01 through 2025-12-31. Test is 2026-01-01 through 2026-12-08, and a session is included only after it has closed. Those two stay unread until the train library is frozen. Factor selection uses 2018-01-01 through 2023-12-31 only; earlier dates are warmup. The already frozen TSMOM baseline is not retuned on these windows unless the owner says to.
 
 This list was chosen from liquid CME Group roots that cover equity index, rates, energy, metals, agriculture, and FX. It was not chosen by looking at returns. ICE and CFE products are out of scope.
 
@@ -26,7 +26,7 @@ This list was chosen from liquid CME Group roots that cover equity index, rates,
 - Schemas: `ohlcv-1d`, `statistics`, `definition`. Nothing else.
 - Instruments: outright futures only. No options, no calendar spreads, no inter-commodity spreads.
 - Databento parent symbols such as `ES.FUT` also return spreads. Do not download a parent symbol as the research file. Use the definition pull to keep outright futures, then request those raw symbols.
-- Pull three files, not one mixed file. Grace may read only the first while factors are still being chosen: warmup and train from `2010-06-06` through exclusive `2024-01-01`; validation from `2024-01-01` through exclusive `2026-01-01`; test from `2026-01-01` through exclusive `2026-12-08`.
+- Pull three files, not one mixed file. Grace may read only the first while factors are still being chosen: warmup and train from `2010-06-06` through exclusive `2024-01-01`; validation from `2024-01-01` through exclusive `2026-01-01`; test from `2026-01-01` through exclusive `2026-12-09`.
 - Store the raw response unchanged, with the dataset condition or version id and a content hash. Do not commit an API key.
 
 `definition` supplies the multiplier, tick size, and last eligible trade time. It does not provide a dedicated first-notice field. The roll audit uses last eligible trade minus five sessions, and flags grains and any other root where first notice is normally earlier.

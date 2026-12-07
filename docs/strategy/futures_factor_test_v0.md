@@ -18,7 +18,7 @@ The owner replaced the old “research through 2018, one untouched 2019+ holdout
 - Warmup only: 2010-06-06 through 2017-12-31. These sessions can fill a 252-session return. They are not used to rank, drop, or weight factors.
 - Train: 2018-01-01 through 2023-12-31. Factor definitions and the independence gate are judged here.
 - Validation: 2024-01-01 through 2025-12-31. Opened only after the train set of factors is frozen. It can reject a factor. It cannot add one or choose a lookback.
-- Test: 2026-01-01 through the last completed CME session. As of this note that session is 2026-12-07. Opened once, after validation, and not used to change the library.
+- Test: 2026-01-01 through 2026-12-08. This matches the owner’s “through today.” A session enters the test only after it has closed. Opened once, after validation, and not used to change the library.
 - A factor value on day t uses data that were published at or before the close of t. It is scored against the return from the next session's open to the open 5, 10, or 20 sessions later.
 - Primary horizon is 5 sessions, because the frozen TSMOM rebalances every 5 sessions. Horizons 10 and 20 are reported. They are not used to pick a winner.
 
