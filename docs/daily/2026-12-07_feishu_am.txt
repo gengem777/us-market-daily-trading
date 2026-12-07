@@ -1,0 +1,17 @@
+早报 | 2026-12-07 08:00 CST 截面
+
+【宏观】
+- 美股周五：SPX ~7297 (-1.5%)，纳指 ~-2.4%；ES 期货 ~7305 (-1.5%)
+- 08:00 沪深港未开盘；情绪：科技/AI 承压、risk-off
+- 主题：ai_infra / mag7 / rates / china_macro
+
+【亚太提示（08:00 后发展）】
+- 台股 Taiex 大幅走弱（芯片/export 叙事）；印指偏强；恒指小涨 — 盘中请再核对
+
+【风险】H 半导体监管；M Fed、地缘油价、AI 盈利预期
+
+【观察】NVDA、TSM、SPY/QQQ — neutral，事件驱动
+
+【交接】Chak：08:00 不升 gross；Vincent：动量信号注意过滤
+
+全文: docs/daily/2026-12-07_brief.md
