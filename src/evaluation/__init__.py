@@ -15,12 +15,16 @@ from .overfit import (
 from .portfolio import RiskBudgetConfig, combine_sleeves
 from .report import AcceptanceReport, Gates, evaluate
 from .splits import DEFAULT_SPLIT, split_returns, walk_forward_windows, yearly_stats
+from .tuning import GridResult, plateau_argmax, run_grid
 
 __all__ = [
     "AcceptanceReport",
     "DEFAULT_SPLIT",
     "Gates",
+    "GridResult",
     "RiskBudgetConfig",
+    "plateau_argmax",
+    "run_grid",
     "combine_sleeves",
     "cross_asset_consistency",
     "deflated_sharpe_ratio",
