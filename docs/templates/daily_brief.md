@@ -22,11 +22,11 @@ Copy this file per session: `docs/daily/YYYY-MM-DD_brief.md` (or paste sections 
 - US futures, rates, FX, oil/gold (one line each if material)
 - Asia / Europe equity tone (if drove US open)
 
-**US macro calendar (today / next 24h)**
+**US macro calendar (overnight through +48h)** — _owner bar: each row must be actionable (time + impact), not headline-only._
 
-| Time (ET) | Event | Consensus / Prior | Desk view |
-|-----------|--------|-------------------|-----------|
-| | | | |
+| Time (ET) | Event | Consensus / Prior | Potential impact if surprise | Desk view |
+|-----------|--------|-------------------|------------------------------|-----------|
+| YYYY-MM-DD HH:MM | | | _rates / USD / sector tickers_ | |
 
 **Policy & geopolitics** (only if market-moving)
 
