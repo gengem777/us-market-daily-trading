@@ -82,4 +82,4 @@ class MyCTA(CTAStrategy):
 5. **存活偏差**：股票票池是否用了"今天还活着"的成分股名单回溯历史？
 6. **复权/拼接**：股票分红拆股、期货换月的处理是否只用了当时可知信息。
 
-运行测试：`python -m pytest tests/test_equity_lf_backtest.py tests/test_futures_cta_backtest.py tests/test_futures_cta_factors.py tests/test_futures_cta_real_engine.py tests/test_cta_tsmom.py tests/test_evaluation.py`
+运行测试：`python -m pytest tests/test_equity_lf_backtest.py tests/test_equity_mom_12_1.py tests/test_futures_cta_backtest.py tests/test_futures_cta_factors.py tests/test_futures_cta_real_engine.py tests/test_cta_tsmom.py tests/test_evaluation.py`

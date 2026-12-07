@@ -11,6 +11,8 @@ from .data import Bar, HistoricalDailyData
 from .strategy import EquityStrategy, StrategyContext
 from .engine import EquityBacktestEngine, BacktestResult
 from .metrics import summarize_equity_curve
+from .strategies import CrossSectionalMom12_1, Mom12_1Config, Mom12_1Record
+from .strategies.mom_12_1 import momentum_12_1
 
 __all__ = [
     "Bar",
@@ -20,4 +22,8 @@ __all__ = [
     "EquityBacktestEngine",
     "BacktestResult",
     "summarize_equity_curve",
+    "CrossSectionalMom12_1",
+    "Mom12_1Config",
+    "Mom12_1Record",
+    "momentum_12_1",
 ]
