@@ -155,6 +155,69 @@ def test_factor_cannot_read_the_next_bar():
         run_factor_test(library, data, _FlatCaps(), horizons=(2,), min_names=2)
 
 
+class _Probe(CrossSectionalFactor):
+    def __init__(self):
+        self.symbols_seen: list[str] = []
+        self.saw_full_store = False
+        self.future_bar = False
+
+    @property
+    def name(self) -> str:
+        return "probe"
+
+    def exposures(self, ctx: StrategyContext) -> dict[str, float]:
+        self.symbols_seen = ctx.symbols()
+        self.saw_full_store = hasattr(ctx.data, "_bars")
+        released = getattr(ctx.data, "_released", {})
+        self.future_bar = any(
+            bar.day > ctx.day for bars in released.values() for bar in bars
+        )
+        return {symbol: 1.0 for symbol in self.symbols_seen}
+
+
+def test_one_call_opens_only_the_named_sample():
+    def three(symbol, start, last_open):
+        return _bars(
+            symbol,
+            start,
+            [10.0, 10.0, last_open],
+            [10.0, 10.0, last_open],
+        )
+
+    bars = {}
+    for symbol, last in (("A", 12.0), ("B", 10.0), ("C", 8.0)):
+        bars[symbol] = three(symbol, date(2018, 1, 1), last) + three(
+            symbol, date(2024, 1, 2), last
+        )
+    bars["LATER"] = three("LATER", date(2024, 1, 2), 12.0)
+    library = FactorLibrary()
+    probe = _Probe()
+    library.register(probe)
+    library.register(_Score("mom", {"A": 3.0, "B": 2.0, "C": 1.0, "LATER": 4.0}))
+    train = run_factor_test(
+        library, HistoricalDailyData(bars), _FlatCaps(), horizons=(2,), min_names=3, groups=3
+    )
+    assert [item.split for item in train.factors[0].splits] == ["train"]
+    train_mom = next(item for item in train.factors if item.name == "mom")
+    assert train_mom.splits[0].horizons[0].n == 1
+    assert "LATER" not in probe.symbols_seen
+    assert probe.saw_full_store is False
+    assert probe.future_bar is False
+    validation = run_factor_test(
+        library,
+        HistoricalDailyData(bars),
+        _FlatCaps(),
+        sample="validation",
+        horizons=(2,),
+        min_names=3,
+        groups=3,
+    )
+    assert [item.split for item in validation.factors[0].splits] == ["validation"]
+    assert validation.dependence == []
+    mom = next(item for item in validation.factors if item.name == "mom")
+    assert mom.splits[0].horizons[0].n == 1
+
+
 def test_exit_that_crosses_into_validation_is_dropped():
     bars = {
         symbol: [

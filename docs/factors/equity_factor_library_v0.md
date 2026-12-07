@@ -8,7 +8,7 @@ This module stores factors and runs the single-factor test. It does not define t
 
 - A factor implements `CrossSectionalFactor.exposures(ctx) -> {symbol: float}`.
 - A `Descriptors` object supplies, at the same close, the industry, log float cap, and float cap.
-- Use only `ctx.history`, `ctx.latest`, and `ctx.symbols`. Do not read `data._bars`.
+- The context holds only bars released through that close. It has no full store, and `symbols()` is the names with a bar that day, not every ticker in the file.
 - Omit a name instead of inventing a value. Non-finite numbers raise.
 - Register each factor once. The first registration is the parent if a later factor is redundant.
 
@@ -31,6 +31,8 @@ The return is the next session's open to the open `horizon` sessions later. A da
 ## Samples
 
 The owner replaced the old research-through-2018 clock for this library on 2026-12-07. No date belongs to two samples. A boundary year belongs to the later window. A forward return whose exit falls in another sample is dropped. Bars before 2018 can warm up a lookback, and they are not used to rank, drop, or weight factors.
+
+`run_factor_test` opens one sample per call. The default is train. Validation and test are opened by passing that sample name, each in its own call. Only the training call computes the independence gate.
 
 | Sample | Dates | Use |
 | --- | --- | --- |

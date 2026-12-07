@@ -19,6 +19,9 @@ registered first, not the one with the higher training IC.
 
 The return is the next session's open to the open ``horizon`` sessions later.
 Default horizons are 5, 10, and 20. None of them is used to pick a winner.
+
+One call scores one sample. The default is train. Validation and test are
+separate calls, opened only when the caller asks for that sample by name.
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import date
 
-from ..data import Bar, HistoricalDailyData
+from ..data import Bar, HistoricalDailyData, LookAheadError
 from ..strategy import StrategyContext
 from .stats import median, ols_residuals, pearson, spearman, winsorize_mad, wls_slope, zscore
 
@@ -37,6 +40,55 @@ TEST_START = date(2026, 1, 1)
 TEST_END = date(2026, 12, 8)
 DEPENDENCE_THRESHOLD = 0.70
 DEFAULT_HORIZONS = (5, 10, 20)
+SAMPLES = ("train", "validation", "test")
+
+
+class ReleasedDailyData:
+    """Bars known at the close of one day. Later bars are not stored here."""
+
+    def __init__(self, released: dict[str, list[Bar]], current_day: date):
+        self._released = {
+            symbol: [bar for bar in bars if bar.day <= current_day]
+            for symbol, bars in released.items()
+            if any(bar.day <= current_day for bar in bars)
+        }
+        self._current_day = current_day
+
+    @property
+    def current_day(self) -> date:
+        return self._current_day
+
+    def history(self, symbol: str, n: int | None = None) -> list[Bar]:
+        bars = self._released.get(symbol, [])
+        if n is not None:
+            bars = bars[-n:]
+        return list(bars)
+
+    def latest(self, symbol: str) -> Bar | None:
+        hist = self.history(symbol, 1)
+        return hist[0] if hist else None
+
+    def symbols(self) -> list[str]:
+        """Names with a bar on the current day, not every name in the file."""
+        return sorted(
+            symbol
+            for symbol, bars in self._released.items()
+            if bars and bars[-1].day == self._current_day
+        )
+
+    def bar_on(self, symbol: str, day: date) -> Bar | None:
+        if day > self._current_day:
+            raise LookAheadError(f"bar_on({symbol}, {day}) beyond current day")
+        for bar in self._released.get(symbol, []):
+            if bar.day == day:
+                return bar
+        return None
+
+
+def _view_for_day(data: HistoricalDailyData, day: date) -> ReleasedDailyData:
+    return ReleasedDailyData(
+        {symbol: list(bars) for symbol, bars in data._bars.items()}, day
+    )
 
 
 def sample_of(day: date) -> str | None:
@@ -294,17 +346,22 @@ def run_factor_test(
     data: HistoricalDailyData,
     descriptors: Descriptors,
     *,
+    sample: str = "train",
     horizons: tuple[int, ...] = DEFAULT_HORIZONS,
     min_names: int = 30,
     groups: int = 5,
     n_mad: float = 5.0,
     dependence_threshold: float = DEPENDENCE_THRESHOLD,
 ) -> FactorTestReport:
-    """Score every registered factor on train, validation, and test.
+    """Score every registered factor on one sample.
 
-    Pass a fresh ``HistoricalDailyData``. The cursor advances through the
-    sample. Independence is computed from training dates only.
+    ``sample`` is ``train`` by default. ``validation`` and ``test`` are
+    separate calls. Pass a fresh ``HistoricalDailyData``. Independence is
+    computed only on a training call. Factors receive bars released through
+    that close, not the store that still holds later bars.
     """
+    if sample not in SAMPLES:
+        raise ValueError(f"sample must be one of {SAMPLES}")
     if min_names < 2:
         raise ValueError("min_names must be at least 2")
     if groups < 2:
@@ -314,11 +371,12 @@ def run_factor_test(
     pair_corrs: dict[tuple[str, str], list[float]] = {}
 
     for day in data.trading_days():
-        split = sample_of(day)
-        if split is None:
+        if sample_of(day) != sample:
             continue
         data.advance_to(day)
-        ctx = StrategyContext(day=day, data=data, equity=1.0, positions={})
+        ctx = StrategyContext(
+            day=day, data=_view_for_day(data, day), equity=1.0, positions={}
+        )
         view = descriptors.on(ctx)
         industry = view.industry
         log_cap = _finite(view.log_float_cap, "log float cap")
@@ -327,8 +385,9 @@ def run_factor_test(
         for name in names:
             raw = _finite(library.get(name).exposures(ctx), name)
             prepared[name] = prepare_exposures(raw, industry, log_cap, n_mad=n_mad)
-        if split == "train" and len(names) >= 2:
+        if sample == "train" and len(names) >= 2:
             _collect_dependence(prepared, min_names, pair_corrs)
+        split = sample
         for horizon in horizons:
             forwards: dict[str, float] = {}
             for symbol, bars in data._bars.items():
@@ -351,7 +410,7 @@ def run_factor_test(
     dependence = _dependence_table(pair_corrs)
     redundant = [item for item in dependence if item.median_abs_corr > dependence_threshold]
     factors = [
-        FactorScore(name=name, splits=_split_scores(name, horizons, bucket))
+        FactorScore(name=name, splits=_split_scores(name, sample, horizons, bucket))
         for name in names
     ]
     return FactorTestReport(factors=factors, dependence=dependence, redundant=redundant)
@@ -421,25 +480,23 @@ def _dependence_table(pair_corrs: dict[tuple[str, str], list[float]]) -> list[De
 
 def _split_scores(
     name: str,
+    split: str,
     horizons: tuple[int, ...],
     bucket: dict[tuple[str, str, int], dict[str, list[float]]],
 ) -> list[SplitScore]:
-    scores: list[SplitScore] = []
-    for split in ("train", "validation", "test"):
-        horizons_out: list[HorizonScore] = []
-        for horizon in horizons:
-            slot = bucket.get((name, split, horizon), {"ic": [], "slope": [], "spread": []})
-            mean_return, return_t = _mean_tstat(slot["slope"])
-            mean_spread, _ = _mean_tstat(slot["spread"])
-            horizons_out.append(
-                HorizonScore(
-                    horizon=horizon,
-                    n=len(slot["ic"]),
-                    ic=_summarize(slot["ic"]),
-                    mean_factor_return=mean_return,
-                    factor_return_tstat=return_t,
-                    mean_long_short=mean_spread,
-                )
+    horizons_out: list[HorizonScore] = []
+    for horizon in horizons:
+        slot = bucket.get((name, split, horizon), {"ic": [], "slope": [], "spread": []})
+        mean_return, return_t = _mean_tstat(slot["slope"])
+        mean_spread, _ = _mean_tstat(slot["spread"])
+        horizons_out.append(
+            HorizonScore(
+                horizon=horizon,
+                n=len(slot["ic"]),
+                ic=_summarize(slot["ic"]),
+                mean_factor_return=mean_return,
+                factor_return_tstat=return_t,
+                mean_long_short=mean_spread,
             )
-        scores.append(SplitScore(split=split, horizons=horizons_out))
-    return scores
+        )
+    return [SplitScore(split=split, horizons=horizons_out)]
