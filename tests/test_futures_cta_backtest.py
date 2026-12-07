@@ -114,6 +114,30 @@ def test_unknown_symbol_rejected():
         CTABacktestEngine(data_from([(4000, 4000)] * 2), BadStrategy()).run()
 
 
+def test_roll_calendar_charges_round_trip_cost():
+    # Long 1 from day2 open; day3 is a roll date -> round-trip cost charged:
+    # 2 * (1 tick * 0.25 * 50 + 2.0 commission) = 2 * 14.5 = 29. Prices flat.
+    data = data_from([(4000, 4000)] * 4)
+    engine = CTABacktestEngine(
+        data, AlwaysLongOne(), initial_nav=100_000,
+        cost_model=CTACostModel(slippage_ticks=1.0, commission_per_contract=2.0),
+        roll_calendar={"ES": {date(2026, 1, 3)}},
+    )
+    result = engine.run()
+    assert len(result.roll_charges) == 1
+    assert result.roll_charges[0].cost == pytest.approx(29.0)
+    # Entry trade cost: slippage realized via fill (12.5) + commission (2).
+    assert result.final_nav == pytest.approx(100_000 - 12.5 - 2.0 - 29.0)
+
+
+def test_roll_calendar_unknown_symbol_rejected():
+    with pytest.raises(KeyError):
+        CTABacktestEngine(
+            data_from([(4000, 4000)] * 2), AlwaysLongOne(),
+            roll_calendar={"CL": {date(2026, 1, 2)}},
+        )
+
+
 def test_metrics_shapes():
     curve = [(date(2026, 1, 1) + timedelta(days=i), 100.0 + i) for i in range(30)]
     m = summarize_nav_curve(curve)
