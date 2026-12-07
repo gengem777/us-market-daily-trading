@@ -1,0 +1,2 @@
+experiment_id,registered_at,status,data_snapshot,research_end,holdout_start,strategy,parameters,purpose,result_summary,code_commit
+CTA-000,2026-12-07T14:20:00Z,preregistered,unavailable,2018-12-31,2019-01-01,tsmom_3_6_12,"lookbacks=63|126|252;vol_com=60;target_vol=0.10;rebalance=5d","baseline specification before market-data EDA","not run; synthetic unit tests only",
