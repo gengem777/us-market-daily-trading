@@ -8,6 +8,7 @@ Forward returns are built by the test harness from later bars, and those
 bars are never handed to the factor.
 """
 
+from .definitions import register_price_factors
 from .library import (
     DEPENDENCE_THRESHOLD,
     TEST_END,
@@ -46,6 +47,7 @@ __all__ = [
     "neutralize",
     "prepare_exposures",
     "rank_ic",
+    "register_price_factors",
     "run_factor_test",
     "sample_of",
 ]
