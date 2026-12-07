@@ -56,6 +56,7 @@ class MyCTA(CTAStrategy):
 - 需先定义 `Instrument(symbol, point_value, tick_size)`；盈亏 = Δ价格 × point_value × 手数，逐日盯市。
 - 成本模型：`CTACostModel(slippage_ticks, commission_per_contract)`。
 - 连续合约序列由研究者提供；注意拼接/复权只能用当时已知的换月信息。
+- **换月成本**：引擎接受 `roll_calendar={symbol: {换月日期集合}}`；换月日对仍持有的每手合约收一笔往返成本（平旧+开新，各含滑点和佣金），记录在 `result.roll_charges`。价格跳空由后复权连续序列本身消化。换月日历由策略研究者提供（规则只许用当时已知的量/持仓量信息）。
 
 ## 绩效指标
 
