@@ -13,6 +13,15 @@ from .data import FuturesBar, Instrument, ContinuousFuturesData
 from .strategy import CTAStrategy, CTAContext
 from .engine import CTABacktestEngine, CTABacktestResult
 from .metrics import summarize_nav_curve
+from .engine import CTABacktestEngine, CTABacktestResult, CTACostModel, CTATrade
+from .factors import (
+    annualized_log_carry,
+    cross_sectional_tail_signals,
+    ewma_annualized_volatility,
+    multi_horizon_trend,
+)
+from .metrics import summarize_nav_curve
+from .strategies import MultiHorizonTSMOMStrategy, TSMOMConfig, TSMOMSignalRecord
 
 __all__ = [
     "FuturesBar",
@@ -22,5 +31,14 @@ __all__ = [
     "CTAContext",
     "CTABacktestEngine",
     "CTABacktestResult",
+    "CTACostModel",
+    "CTATrade",
+    "multi_horizon_trend",
+    "ewma_annualized_volatility",
+    "annualized_log_carry",
+    "cross_sectional_tail_signals",
+    "MultiHorizonTSMOMStrategy",
+    "TSMOMConfig",
+    "TSMOMSignalRecord",
     "summarize_nav_curve",
 ]
